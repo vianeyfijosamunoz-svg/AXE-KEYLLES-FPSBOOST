@@ -1,8 +1,3 @@
--- =====================================================
---  AXE FPS BOOST KEYLESS by 1AN - Rayfield
---  Created by ian Emmanuel (ydHldYudti)
--- =====================================================
-
 local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
 
 local Window = Rayfield:CreateWindow({
@@ -11,11 +6,13 @@ local Window = Rayfield:CreateWindow({
     LoadingSubtitle = "discord.gg/tvYWHS2B8",
 })
 
-local Tab = Window:CreateTab("🎮 Principal", 4483362458)
+local TabResolution = Window:CreateTab("📱 Resolución", 4483362458)
+local TabGraficos = Window:CreateTab("🧱 Gráficos", 4483362458)
+local TabCredits = Window:CreateTab("👑 Credits", 4483362458)
 
-Tab:CreateSection("Ajustes de Estiramiento")
+TabResolution:CreateSection("Ajustes de Estiramiento")
 
-Tab:CreateToggle({
+TabResolution:CreateToggle({
     Name = "Activar Pantalla Estirada",
     CurrentValue = true,
     Callback = function(Value)
@@ -26,7 +23,7 @@ Tab:CreateToggle({
     end,
 })
 
-Tab:CreateSlider({
+TabResolution:CreateSlider({
     Name = "Intensidad de Estiramiento",
     Range = {0.5, 1.2},
     Increment = 0.01,
@@ -37,73 +34,86 @@ Tab:CreateSlider({
     end,
 })
 
-Tab:CreateSection("Opciones de Rendimiento")
+TabGraficos:CreateSection("FPS Boost")
 
-Tab:CreateToggle({
-    Name = "Desactivar Partículas",
-    Callback = function(Value)
-        for _, v in pairs(workspace:GetDescendants()) do
-            if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam") or v:IsA("Smoke") or v:IsA("Fire") then
-                v.Enabled = not Value
-            end
-        end
-    end,
-})
-
-Tab:CreateToggle({
-    Name = "Desactivar Sombras",
-    Callback = function(Value)
-        game:GetService("Lighting").GlobalShadows = not Value
-    end,
-})
-
-Tab:CreateToggle({
-    Name = "Calidad de Textura Baja",
-    Callback = function(Value)
-        settings().Rendering.QualityLevel = Value and Enum.QualityLevel.Level01 or Enum.QualityLevel.Automatic
-    end,
-})
-
--- QUITAR TEXTURAS - SOLO PLÁSTICO (Sin cambiar color)
-Tab:CreateToggle({
-    Name = "Quitar Texturas (Solo Plástico)",
-    Callback = function(Value)
+TabGraficos:CreateButton({
+    Name = "FPS BOOST",
+    Callback = function()
         pcall(function()
-            -- Workspace
             for _, obj in pairs(workspace:GetDescendants()) do
                 if obj:IsA("Texture") or obj:IsA("Decal") or obj:IsA("SurfaceAppearance") then
-                    obj.Transparency = Value and 1 or 0
-                    obj.Visible = not Value
+                    obj:Destroy()
                 elseif obj:IsA("BasePart") or obj:IsA("MeshPart") or obj:IsA("Part") then
-                    if Value then
-                        obj.Material = Enum.Material.Plastic
-                    end
+                    obj.Material = Enum.Material.SmoothPlastic
+                    obj.Reflectance = 0
+                elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") or obj:IsA("Smoke") or obj:IsA("Fire") then
+                    obj:Destroy()
+                elseif obj:IsA("Sound") then
+                    obj:Destroy()
                 end
             end
 
-            -- Todos los Jugadores
             for _, plr in pairs(game.Players:GetPlayers()) do
                 if plr.Character then
                     for _, obj in pairs(plr.Character:GetDescendants()) do
                         if obj:IsA("Texture") or obj:IsA("Decal") or obj:IsA("SurfaceAppearance") then
-                            obj.Transparency = Value and 1 or 0
-                            obj.Visible = not Value
+                            obj:Destroy()
                         elseif obj:IsA("BasePart") or obj:IsA("MeshPart") then
-                            if Value then
-                                obj.Material = Enum.Material.Plastic
-                            end
+                            obj.Material = Enum.Material.SmoothPlastic
+                        elseif obj:IsA("Sound") then
+                            obj:Destroy()
                         end
                     end
                 end
             end
+
+            game:GetService("Lighting").GlobalShadows = false
+            game:GetService("Lighting").FogEnd = 9e9
+            game:GetService("Lighting").Brightness = 2
+            settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+
+            for _, v in pairs(game:GetService("Lighting"):GetChildren()) do
+                if v:IsA("PostEffect") or v:IsA("Sky") or v:IsA("Atmosphere") or v:IsA("BloomEffect") or v:IsA("BlurEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("SunRaysEffect") then
+                    v:Destroy()
+                end
+            end
         end)
+
+        Rayfield:Notify({
+            Title = "AXE FPS BOOST KEYLESS",
+            Content = "¡FPS Boost aplicado con éxito!",
+            Duration = 5,
+        })
     end,
 })
 
--- Sección de Comunidad / Discord
-Tab:CreateSection("Comunidad")
+TabGraficos:CreateSection("Dark Textures")
 
-Tab:CreateButton({
+TabGraficos:CreateButton({
+    Name = "Dark Textures",
+    Callback = function()
+        pcall(function()
+            loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-dark-textures-149352"))()
+        end)
+
+        Rayfield:Notify({
+            Title = "AXE FPS BOOST KEYLESS",
+            Content = "¡Dark Textures ejecutado con éxito!",
+            Duration = 5,
+        })
+    end,
+})
+
+TabCredits:CreateSection("Créditos")
+
+TabCredits:CreateParagraph({
+    Title = "Desarrolladores",
+    Content = "CREDITS TO AXE TEAM AND SESUX TEAM"
+})
+
+TabCredits:CreateSection("Comunidad")
+
+TabCredits:CreateButton({
     Name = "Copiar Discord (discord.gg/tvYWHS2B8)",
     Callback = function()
         setclipboard("discord.gg/tvYWHS2B8")
@@ -115,7 +125,6 @@ Tab:CreateButton({
     end,
 })
 
--- Función de Estiramiento
 local stretchConnection = nil
 function ApplyStretch()
     if stretchConnection then stretchConnection:Disconnect() end
@@ -136,5 +145,3 @@ Rayfield:Notify({
     Content = "¡Cargado con éxito! Únete: discord.gg/tvYWHS2B8",
     Duration = 6,
 })
-
-print("✅ AXE FPS BOOST KEYLESS Cargado - discord.gg/tvYWHS2B8")
